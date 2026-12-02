@@ -1,0 +1,52 @@
+# Pre-Written Experimental Pass Rules & Stage Gates (Playbook Stage 2 Rule 4 & Stage 3 Rule 6)
+# Locked BEFORE seeing any Stage-3 screening or Stage-4 ablation results. Never loosen retroactively.
+
+headline_metric: "harmonic_h"   # H = 2 * KA * AR / (KA + AR), reported in %
+secondary_metrics:
+  - "known_acc"                 # Substantive Known Accuracy (KA, %)
+  - "abstention_recall"         # Negative / Unanswerable Abstention Recall (AR, %)
+  - "grounded_qa_05"            # Grounded QnA (GQ@0.5: correct substantive answer AND temporal IoU >= 0.5)
+  - "p95_latency_s"             # P95 end-to-end query latency (s)
+  - "storage_mb_per_hour"       # Disk growth per hour of ingested stream (MB/h)
+
+comparison_suite:
+  published_baselines:
+    - "B1_remembr_edge"         # ReMEmbR-Edge (Anwar et al., ICRA 2025): iterative k<=3 JSON tool-calling loop
+    - "B2_imprint_edge"         # Imprint-Edge (2604.02218): importance-weighted online prototype consolidation
+    - "B3_cfd_edge"             # CFD-Edge (2604.06675): dual-track story skeleton + query-only Visual-Need Router
+  custom_composite_baseline:
+    - "B4_hybrid_epirag"        # +1 Composite: RRF FTS5+FAISS + rolling window summaries + query-only top-1 full-frame fallback
+
+cluster_pass_rules_stage3_val_v1:
+  C1_deltaledger:
+    role: "Bi-temporal SQLite entity_intervals + hysteretic state_transitions + retained occurrence counts + tiered ROI/SQ8 eviction"
+    must_pass:
+      - "grounded_qa_05 >= reference_stack.grounded_qa_05 + 0.03 OR storage_mb_per_hour <= 0.45 * B0v2.storage_mb_per_hour"
+      - "harmonic_h >= reference_stack.harmonic_h - 0.005"
+      - "p95_latency_s <= reference_stack.p95_latency_s + 0.10"
+  C2_gap_semantics:
+    role: "Explicit observation_gaps table + distinguish 'not observed in window' vs 'observed absent'"
+    must_pass:
+      - "per_subtype_ar.observation_gap >= reference_stack.per_subtype_ar.observation_gap + 0.05 OR abstention_recall >= reference_stack.abstention_recall + 0.03"
+      - "known_acc >= reference_stack.known_acc - 0.01"
+  C3_epiverify:
+    role: "SQL-vs-MMR intent router + structured evidence-disagreement ROI verification gate"
+    must_pass:
+      - "known_acc >= reference_stack.known_acc + 0.04"
+      - "harmonic_h >= reference_stack.harmonic_h + 0.03"
+      - "visual_fallback_rate <= 0.45"
+  C4_calibmem:
+    role: "Zero-extra-decode symbolic+margin split-conformal deferral calibrated end-to-end on episode-disjoint cal_v1"
+    must_pass:
+      - "harmonic_h >= reference_stack.harmonic_h + 0.03"
+      - "worst_subtype_ar >= reference_stack.worst_subtype_ar + 0.05"
+      - "harmonic_h >= max(B0v2.harmonic_h, B1.harmonic_h, B2.harmonic_h, B3.harmonic_h, B4.harmonic_h) + 0.03"
+
+interaction_pair_rule_stage4:
+  pair: ["C3_epiverify", "C4_calibmem"]
+  pre_registered_margin: "H(C3+C4) - max(H(C3_only), H(C4_only)) >= +0.025 (2.5 percentage points)"
+
+confirmation_protocol_stage4:
+  seeds: [42, 1337, 2026]
+  multiple_comparison_correction: "Holm-Bonferroni across the 4 primary comparisons vs {B1, B2, B3, B4} on Harmonic H"
+  claim_criterion: "95% interval of paired seed differences excludes 0 and passes Holm-Bonferroni at alpha=0.05"
