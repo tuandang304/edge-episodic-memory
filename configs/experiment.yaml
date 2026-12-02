@@ -1,0 +1,73 @@
+experiment_name: "S5_Test_B2_imprint_edge"
+mode: "benchmark"  # "benchmark" or "jetson_telemetry"
+seed: 42
+split: "test_v1"    # "val_v1" (screening/ablation) | "test_v1" (locked until Stage 5)
+
+backbone:
+  vlm_id: "Qwen/Qwen2-VL-2B-Instruct"
+  quantization: "int4"        # "int4" (bitsandbytes NF4 on x86/aarch64, W4A16 PyTorch fallback) | "fp16"
+  min_pixels: 100352          # 128 * 28 * 28
+  max_pixels: 351232          # 448 * 28 * 28
+  max_new_tokens: 48
+  embedder_id: "BAAI/bge-small-en-v1.5"
+  detector_model: "yolo11n.pt"
+  detector_conf: 0.30
+
+perception:
+  sample_fps: 1.0
+  motion_diff_threshold: 14.0
+  min_event_gap_sec: 8.0
+  max_event_span_sec: 24.0
+  periodic_mode: false
+  periodic_interval_sec: 6.0
+  keyframe_max_side: 640
+  jpeg_quality: 82
+
+perception_cache:
+  export: false
+  source_url: "kagglehub://tunadag271/mrag-vlm-perception-test-v1"
+
+memory:
+  faiss_index_type: "sq8"     # "sq8" (384 B/vec) | "flat"
+  retrieval_mode: "hybrid_rrf" # "hybrid_rrf" | "dense_only" | "lexical_only"
+  top_k: 5
+  rrf_k0: 60
+  eval_k_sweep: [1, 3, 5, 12, 20]
+
+clusters:
+  c1_deltaledger: false
+  c2_gap_semantics: false
+  c3_epiverify: false
+  c4_calibmem: false
+
+method_variant: "imprint_edge"  # flat_hybrid | remembr_edge | imprint_edge | cfd_edge | hybrid_epirag | deltaledger_full
+imprint:
+  max_prototypes_per_stream: 64
+  merge_cos_threshold: 0.84
+  decay_lambda: 0.0005
+
+datasets:
+  openhome:
+    enabled: true
+    cal_videos: 24
+    val_videos: 72
+    test_videos: 160
+    negative_ratio: 0.25
+  sember:
+    enabled: true
+    cal_videos: 6
+    val_videos: 16
+    test_videos: 36
+    negative_ratio: 0.25
+  egolife:
+    enabled: true
+    participant: "A1_JAKE"
+    cal_queries: 15
+    val_queries: 42
+    test_queries: 54
+    context_chunks_per_query: 2
+    negative_ratio: 0.25
+
+oracle_check:
+  enabled: false
+  subset_size: 45
