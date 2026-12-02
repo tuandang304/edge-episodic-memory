@@ -1,0 +1,124 @@
+experiment_name: "S5_Audit_Full_C4p_NoMeta"
+mode: "benchmark"  # "benchmark" or "jetson_telemetry"
+seed: 42
+split: "test_v1"    # "val_v1" (screening/ablation) | "test_v1" (locked until Stage 5)
+
+backbone:
+  vlm_id: "Qwen/Qwen2-VL-2B-Instruct"
+  quantization: "int4"        # "int4" (bitsandbytes NF4 on x86/aarch64, W4A16 PyTorch fallback) | "fp16"
+  min_pixels: 100352          # 128 * 28 * 28
+  max_pixels: 351232          # 448 * 28 * 28
+  max_new_tokens: 48
+  embedder_id: "BAAI/bge-small-en-v1.5"
+  detector_model: "yolo11n.pt"
+  detector_conf: 0.30
+
+perception:
+  sample_fps: 1.0
+  motion_diff_threshold: 14.0
+  min_event_gap_sec: 8.0
+  max_event_span_sec: 24.0
+  periodic_mode: false
+  periodic_interval_sec: 6.0
+  keyframe_max_side: 640
+  jpeg_quality: 82
+
+perception_cache:
+  export: false
+  source_url: "kagglehub://tunadag271/mrag-vlm-perception-test-v1"
+
+memory:
+  faiss_index_type: "sq8"     # "sq8" (384 B/vec) | "flat"
+  retrieval_mode: "hybrid_rrf" # "hybrid_rrf" | "dense_only" | "lexical_only"
+  top_k: 5
+  rrf_k0: 60
+  eval_k_sweep: [1, 3, 5, 12, 20]
+
+clusters:
+  c1_deltaledger: true
+  c2_gap_semantics: true
+  c3_epiverify: true
+  c4_calibmem: true
+
+calibmem:
+  alpha: 0.45
+  alpha_visual: 0.52
+  alpha_text: 0.38
+  conformal_scope: "all_neg"
+  per_branch_quantile: true
+  cv_select_alpha: false
+  branch_cv_alpha: false
+  min_cal_ar: 0.62
+  compact_3_signal: false
+  unified_substantive: true
+  uncalibrated_margin_only: false
+  reg_lambda: 0.15
+  gamma_gap: 0.45
+
+epiverify:
+  single_pass_predecode_gate: true
+  fit_tau_on_cal: true
+  target_vis_budget: 0.42
+  substantive_visual_verify: true
+  balanced_visual_rule: true
+  include_episode_header: false
+  use_sql_mmr_router: true
+  mmr_lambda: 0.74
+  roi_mode: "roi_crop"
+  w_margin: 0.25
+  w_conflict: 0.20
+  w_upstream: 0.15
+  w_granularity: 0.40
+  tau_verify: 0.40
+  relevance_floor: 0.44
+  max_roi_crops: 1
+  dual_roi_conflict_thresh: 0.35
+
+gap_semantics:
+  zero_coverage_abstain: true
+  partial_gap_cov_thresh: 0.72
+  partial_gap_min_s: 12.0
+
+deltaledger:
+  tau_on: 0.55
+  tau_off: 0.30
+  dwell_min: 2
+  hysteresis_enabled: true
+  ep_merge_gap_s: 40.0
+  ep_sim_thresh: 0.50
+  max_ep_span_s: 150.0
+  eviction_mode: "all_roi"
+  roi_pad_px: 20
+  roi_jpeg_quality: 68
+  ledger_in_prompt: true
+  prompt_max_entities: 3
+  prompt_max_transitions: 2
+  entity_guided_span: true
+
+method_variant: "flat_hybrid"  # flat_hybrid | remembr_edge | imprint_edge | cfd_edge | hybrid_epirag | deltaledger_full
+
+datasets:
+  openhome:
+    enabled: true
+    cal_videos: 24
+    val_videos: 72
+    test_videos: 160
+    negative_ratio: 0.25
+  sember:
+    enabled: true
+    cal_videos: 6
+    val_videos: 16
+    test_videos: 36
+    negative_ratio: 0.25
+  egolife:
+    enabled: true
+    participant: "A1_JAKE"
+    cal_queries: 15
+    val_queries: 42
+    test_queries: 54
+    context_chunks_per_query: 2
+    negative_ratio: 0.25
+
+oracle_check:
+  enabled: false
+  subset_size: 45
