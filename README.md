@@ -1,10 +1,10 @@
-# Compact Bi-Temporal Episodic Memory for Long-Horizon Video QA
+# EpiLedger: Compact Bi-Temporal Episodic Memory for Long-Horizon Video QA
 
 Source code for the paper:
 
 > Dang Thanh Tuan and Le Phu-Nguyen. *Compact Bi-Temporal Episodic Memory with Coverage-Aware Abstention for Resource-Constrained Long-Horizon Video Question Answering.* Submitted to Computers, Materials & Continua.
 
-The system answers questions about hours of smart-home and wearable video with a single 4-bit Qwen2-VL-2B-Instruct backbone, YOLO11n, and an SQLite + FTS5 + FAISS-SQ8 memory. It adds four mechanisms:
+EpiLedger answers questions about hours of smart-home and wearable video with a single 4-bit Qwen2-VL-2B-Instruct backbone, YOLO11n, and an SQLite + FTS5 + FAISS-SQ8 memory. It adds four mechanisms:
 
 | Module | Code | Role |
 |---|---|---|
@@ -19,7 +19,7 @@ Each system in the paper is a frozen snapshot of the exact code that produced it
 
 | Branch | System in the paper |
 |---|---|
-| `main` | Proposed system (Ours), locked test configuration |
+| `main` | EpiLedger (proposed system), locked test configuration |
 | `baseline/flat-rag` | Flat-RAG and the 2B INT4 oracle reference |
 | `baseline/remembr-edge` | ReMEmbR-Edge |
 | `baseline/imprint-edge` | Imprint-Edge |
