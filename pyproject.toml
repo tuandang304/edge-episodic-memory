@@ -1,0 +1,25 @@
+[project]
+name = "multimodal-rag-vlm"
+version = "0.1.0"
+description = "Lightweight Temporal Episodic Memory & Grounded Video QA for Edge Devices"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+    "pillow>=10.0",
+    "opencv-python-headless>=4.8",
+    "faiss-cpu>=1.7.4",
+    "huggingface-hub>=0.24.0",
+    "transformers>=4.49.0",
+    "accelerate>=0.33.0",
+    "sentence-transformers>=3.0.0",
+    "ultralytics>=8.3.0",
+    "scikit-learn>=1.3.0",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

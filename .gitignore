@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+data_cache/
+outputs/
+*.db
+*.db-wal
+*.db-shm
+*.faiss
+*.mp4
