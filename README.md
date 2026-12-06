@@ -2,7 +2,7 @@
 
 Source code for the paper:
 
-> Dang Thanh Tuan and Le Phu-Nguyen. *Compact Bi-Temporal Episodic Memory with Coverage-Aware Abstention for Resource-Constrained Long-Horizon Video Question Answering.* Submitted to Computers, Materials & Continua.
+> Dang Thanh Tuan. *Compact Bi-Temporal Episodic Memory with Coverage-Aware Abstention for Resource-Constrained Long-Horizon Video Question Answering.*
 
 EpiLedger answers questions about hours of smart-home and wearable video with a single 4-bit Qwen2-VL-2B-Instruct backbone, YOLO11n, and an SQLite + FTS5 + FAISS-SQ8 memory. It adds four mechanisms:
 
